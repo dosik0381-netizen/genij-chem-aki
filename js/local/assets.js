@@ -38,13 +38,7 @@ export async function create({ blob, origin, title = '', prompt = '', promptFina
     ...{ id: store.newId('ast'), kind: mime.split('/')[0], origin, mime, width, height, duration, bytes: blob.size, title, prompt, promptFinal, model, params },
     ...{ jobId, parentId, favorite: false, rating: 0, ratingNote: '', createdAt: lastTime },
   };
-  try {
-    await store.write([['assets', record], ['files', { id: record.id, blob: blob.type === mime ? blob : new Blob([blob], { type: mime }) }]]);
-  } catch (error) {
-    // Not saved, so it must not look saved until the next visit.
-    await store.write([['assets', record, null], ['files', record, null]]).catch(() => {});
-    throw error;
-  }
+  await store.write([['assets', record], ['files', { id: record.id, blob: blob.type === mime ? blob : new Blob([blob], { type: mime }) }]]);
   if (origin !== 'mask') publish('asset.created', { asset: toAsset(record) });
   return record;
 }

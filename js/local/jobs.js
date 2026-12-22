@@ -36,12 +36,13 @@ class Translations extends Map {
   }
 }
 
+const translations = new Translations();
+
 /** @param {Set<string>} tabs open tabs of this site; work of the closed ones is over */
 export async function startJobs(tabs) {
   photos = new PhotoService({ baseUrl: () => PHOTOS_URL, where: 'на этом устройстве' });
-  const known = new Translations();
-  for (const [key, value] of store.setting('translations', [])) Map.prototype.set.call(known, key, value);
-  translator = new Translator({ baseUrl: () => TRANSLATOR_URL, cache: known, wayOut: 'Можно написать описание по-английски.' });
+  for (const [key, value] of store.setting('translations', [])) Map.prototype.set.call(translations, key, value);
+  translator = new Translator({ baseUrl: () => TRANSLATOR_URL, cache: translations, wayOut: 'Можно написать описание по-английски.' });
   const lost = store.all('jobs').filter((job) => isActive(job) && !tabs.has(job.tab));
   if (lost.length) await store.write(lost.map((job) => ['jobs', { ...job, status: 'failed', error: INTERRUPTED, finishedAt: Date.now() }]));
 }
@@ -139,6 +140,7 @@ export async function wait(id, signal) {
 
 export async function forgetAllJobs() {
   for (const controller of running.values()) controller.abort();
+  translations.clear();
 }
 
 async function launch(id) {

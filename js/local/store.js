@@ -60,9 +60,12 @@ const result = (request) =>
 export const get = (store, id) => memory[store].get(id);
 export const all = (store) => [...memory[store].values()];
 
-/** Saves records of several stores together: `write([['assets', record], ['files', {id}, null]])`. `null` deletes. */
-export async function write(changes) {
-  const list = changes.map(([store, record, value = record]) => ({ store, id: record.id, record: value }));
+/**
+ * Saves records of several stores together: `write([['assets', record], ['files', {id}, null]])`. `null` deletes.
+ * What could not be saved is taken back from memory too, so nothing looks saved until the next visit.
+ */
+export async function write(changes, { keep = false } = {}) {
+  const list = changes.map(([store, record, value = record]) => ({ store, id: record.id, record: value, before: memory[store].get(record.id) }));
   for (const { store, id, record } of list) {
     if (record) memory[store].set(id, record);
     else memory[store].delete(id);
@@ -75,14 +78,21 @@ export async function write(changes) {
     }
     await new Promise((resolve, reject) => {
       transaction.oncomplete = resolve;
+      // Not `onerror`: the reason, for example a full phone, is known only when the transaction is over.
       transaction.onabort = () => reject(transaction.error);
-      transaction.onerror = () => reject(transaction.error);
     });
   } catch (cause) {
+    if (!keep) for (const item of list) takeBack(item);
     const full = cause?.name === 'QuotaExceededError';
     throw new AppError('internal', { cause, message: full ? 'В браузере закончилось место. Скачайте нужное и удалите лишнее из галереи.' : 'Браузер не смог сохранить данные. Обновите страницу и попробуйте ещё раз.' });
   }
-  channel?.postMessage(list);
+  channel?.postMessage(list.map(({ store, id, record }) => ({ store, id, record })));
+}
+
+function takeBack({ store, id, record, before }) {
+  if (memory[store].get(id) !== (record ?? undefined)) return; // changed again meanwhile
+  if (before) memory[store].set(id, before);
+  else memory[store].delete(id);
 }
 
 /** Replace some fields of a record. A record that was deleted meanwhile stays deleted. */
@@ -91,7 +101,7 @@ export function change(store, id, patch) {
   if (!record) return null;
   const next = { ...record, ...patch };
   // Small progress records may fail to be saved without harm: the page still shows them.
-  write([[store, next]]).catch((error) => console.warn(error));
+  write([[store, next]], { keep: true }).catch((error) => console.warn(error));
   return next;
 }
 

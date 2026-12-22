@@ -23,7 +23,9 @@ let prefsOf = () => ({});
 export async function startChats(tabs, prefs) {
   prefsOf = prefs;
   const lost = store.all('messages').filter(({ status, tab }) => status === 'streaming' && !tabs.has(tab));
-  if (lost.length) await store.write(lost.map((message) => ['messages', { ...message, status: 'error', error: jobs.INTERRUPTED }]));
+  // The card of the photo already says that the work was interrupted and offers to repeat it.
+  const ending = ({ parts }) => (parts.some(({ type }) => type === 'job') ? { status: 'done' } : { status: 'error', error: jobs.INTERRUPTED });
+  if (lost.length) await store.write(lost.map((message) => ['messages', { ...message, ...ending(message) }]));
 }
 
 const toMessage = ({ tab: _tab, seq: _seq, ...message }) => message;
@@ -195,6 +197,7 @@ async function use({ name, args }, { question, answer, signal, add, status }) {
     status(name === 'create_image' ? 'Создаю фото' : 'Готовлю ролик');
     const request = name === 'create_image' ? photoRequest(args, params) : clipRequest(args, params);
     const job = await jobs.create({ ...request, prompt: args.prompt, title: args.title, styleId }, from);
+    if (signal.aborted) jobs.cancel(job.id); // stopped while the job was being saved
     add({ type: 'job', jobId: job.id });
     if (name !== 'create_image') return {};
     // The words "Готово" must come after the photo.
