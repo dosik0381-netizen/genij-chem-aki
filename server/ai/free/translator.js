@@ -1,6 +1,6 @@
 /**
- * Russian -> English for the free photo service, which does not understand
- * Russian. MyMemory works without a key and gives one network address about
+ * Russian or Kazakh -> English for the free photo service, which understands
+ * only English. MyMemory works without a key and gives one network address about
  * 5,000 characters a day, so finished translations are kept in memory.
  */
 import { AppError } from '../../errors.js';
@@ -10,11 +10,13 @@ const USER_AGENT = 'self-hosted-photo-assistant/1.0 (Node.js server)';
 /** MyMemory takes up to 500 bytes at once; a Cyrillic letter has two. */
 const PART_MAX_BYTES = 480;
 /** A single word is looked up in a dictionary with odd answers («кот» -> "course-cat"); a sentence is really translated. */
-const FRAME = { ru: 'На фото: ', en: /^\s*(?:(?:in|on) (?:the|this) (?:photo(?:graph)?|picture|image)s?|(?:the|this) (?:photo|picture|image) shows|pictured|(?:photo(?:graph)?|picture|image)s?(?=\s*:))(?![a-z])\s*[:,]?\s*(?:there (?:is|are)\s+)?/i };
+const FRAME = { ru: 'На фото: ', kk: 'Фотода: ', en: /^\s*(?:(?:in|on) (?:the|this) (?:photo(?:graph)?|picture|image)s?|(?:the|this) (?:photo|picture|image) shows|pictured|(?:photo(?:graph)?|picture|image)s?(?=\s*:))(?![a-z])\s*[:,]?\s*(?:there (?:is|are)\s+)?/i };
 const LIMIT_MS = 15_000;
 const CACHE_MAX = 500;
 
-export const isRussian = (text) => /[а-яё]/i.test(text);
+/** Cyrillic letters, also those that only Kazakh has. */
+export const isRussian = (text) => /[а-яёәғқңөұүһі]/i.test(text);
+const languageOf = (text) => (/[әғқңөұүһі]/i.test(text) ? 'kk' : 'ru');
 
 const LATIN = Object.fromEntries(
   'а-a б-b в-v г-g д-d е-e ё-yo ж-zh з-z и-i й-y к-k л-l м-m н-n о-o п-p р-r с-s т-t у-u ф-f х-kh ц-ts ч-ch ш-sh щ-shch ъ- ы-y ь- э-e ю-yu я-ya'
@@ -42,29 +44,29 @@ export class Translator {
   }
 
   /** Throws when it cannot translate: a photo from Russian words would show something else. */
-  async toEnglish(text, signal) {
+  async toEnglish(text, signal, language = languageOf(text)) {
     const parts = [];
-    for (const part of split(text)) parts.push(isRussian(part) ? await this.#part(part, signal) : part);
+    for (const part of split(text)) parts.push(isRussian(part) ? await this.#part(part, signal, language) : part);
     return parts.join(' ');
   }
 
-  async #part(text, signal) {
+  async #part(text, signal, language) {
     const known = this.#cache.get(text);
     if (known) return known;
-    const english = await this.#ask(FRAME.ru + text, signal);
+    const english = await this.#ask(FRAME[language] + text, signal, language);
     const result = english.replace(FRAME.en, '').trim();
-    if (!result || isRussian(result)) throw failed(new Error('The translation is empty or still Russian'), this.#wayOut);
+    if (!result || isRussian(result)) throw failed(new Error('The translation is empty or not in English'), this.#wayOut);
     if (this.#cache.size >= CACHE_MAX) this.#cache.delete(this.#cache.keys().next().value);
     this.#cache.set(text, result);
     return result;
   }
 
-  async #ask(q, signal) {
+  async #ask(q, signal, language) {
     const timeout = AbortSignal.timeout(LIMIT_MS);
     let status;
     let answer;
     try {
-      const response = await longFetch(`${this.#baseUrl()}/get?${new URLSearchParams({ q, langpair: 'ru|en' })}`, {
+      const response = await longFetch(`${this.#baseUrl()}/get?${new URLSearchParams({ q, langpair: `${language}|en` })}`, {
         headers: named(USER_AGENT, { Accept: 'application/json' }),
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });

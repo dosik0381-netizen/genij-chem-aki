@@ -12,6 +12,7 @@ import { connectEvents as listen, publish } from './local/events.js';
 import * as jobs from './local/jobs.js';
 import * as store from './local/store.js';
 import * as teach from './local/teach.js';
+import { forgetVoices, savedVoices } from './local/voices.js';
 
 const NAME = 'Гений чем Аки';
 const VERSION = 'для телефона';
@@ -168,6 +169,7 @@ export const patchPrefs = does(async (patch) => {
 export const deleteMe = does(async () => {
   await jobs.forgetAllJobs();
   await store.eraseAll();
+  await forgetVoices();
   saveGoogleClientId('');
 });
 
@@ -243,6 +245,9 @@ export const listJobs = does((query) => ({ items: jobs.list(query) }));
 export const getJob = does((id) => ({ job: jobs.toJob(jobs.find(id)) }));
 export const cancelJob = does((id) => ({ job: jobs.toJob(jobs.cancel(id)) }));
 export const retryJob = does((id) => ({ job: jobs.toJob(jobs.retry(id)) }));
+
+/** Ids of the voices for stories that are already on this phone. */
+export const listVoices = does(async () => ({ saved: await savedVoices() }));
 
 /* Chat */
 

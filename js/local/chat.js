@@ -7,6 +7,7 @@ import * as assets from './assets.js';
 import { publish } from './events.js';
 import * as jobs from './jobs.js';
 import * as store from './store.js';
+import { storyFromText } from './story.js';
 import { remember, styleForWork, textField } from './teach.js';
 
 const TITLE_CHARS = 60;
@@ -15,6 +16,7 @@ const STOPPED = 'stopped by the person';
 const brain = new SimpleBrain({
   intro: 'Я понимаю только простые команды и описания, свободно поговорить со мной не получится. Пока я работаю, не закрывайте страницу.',
   needsPaid: 'Бесплатный сервис этого не умеет.',
+  stories: true,
 });
 const turns = new Map(); // chat id -> {id, controller}
 let prefsOf = () => ({});
@@ -184,7 +186,7 @@ function explain(error) {
   return (problem.code === 'internal' && problem !== error ? new AppError('brain_failed') : problem).toJSON();
 }
 
-/** The three tools the simple assistant uses. A problem is an answer, not an exception. */
+/** The tools the simple assistant uses. A problem is an answer, not an exception. */
 async function use({ name, args }, { question, answer, signal, add, status }) {
   const from = { chatId: answer.chatId, messageId: answer.id };
   const { params = {}, styleId = null } = question.meta;
@@ -195,8 +197,8 @@ async function use({ name, args }, { question, answer, signal, add, status }) {
       return {};
     }
     status(name === 'create_image' ? 'Создаю фото' : 'Готовлю ролик');
-    const request = name === 'create_image' ? photoRequest(args, params) : clipRequest(args, params);
-    const job = await jobs.create({ ...request, prompt: args.prompt, title: args.title, styleId }, from);
+    const request = name === 'create_image' ? photoRequest(args, params) : name === 'create_story' ? storyFromText(args.text) : clipRequest(args, params);
+    const job = await jobs.create({ prompt: args.prompt, title: args.title, styleId, ...request }, from);
     if (signal.aborted) jobs.cancel(job.id); // stopped while the job was being saved
     add({ type: 'job', jobId: job.id });
     if (name !== 'create_image') return {};

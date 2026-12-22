@@ -121,3 +121,26 @@ function capitalize(text) {
 function normalize(text) {
   return text.toLocaleLowerCase('ru').replaceAll('ё', 'е').trim();
 }
+
+const STORY_COMMAND = new RegExp(
+  [
+    /(?:(?:сделай|создай|собери|сними|напиши)(?:те)?\s+)?(?:мне\s+)?(?:историю|история|озвучк[ауи]|(?:видео|ролик|клип|видеоролик)\s+с\s+(?:озвучкой|голосом)|озвуч(?:ь|и|ить)(?:\s+(?:текст|историю))?)/,
+    /(?:тарих|озвучка|әңгіме)(?:\s+(?:жаса|құрастыр)[а-яәғқңөұүһі]*)?/,
+    /(?:озвучкамен|дауыспен)\s+(?:видео|ролик)(?:\s+жаса[а-яәғқңөұүһі]*)?/,
+  ]
+    .map(({ source }) => source)
+    .join('|')
+    .replace(/^/, '^\\s*(?:')
+    .concat(')(?:\\s*[:\\n—–-]\\s*|\\s*$)'),
+  'iu',
+);
+
+/** «Сделай историю про море»: there is a wish but no text to read aloud. */
+const STORY_WISH = /^\s*(?:сделай|создай|собери|сними|напиши|придумай)(?:те)?\s+(?:мне\s+)?историю(?![а-яё])/iu;
+
+/** «Сделай историю: …», «ролик с озвучкой: …», «тарих: …». @returns {string|null} the text of the story; '' = asked without a text */
+export function storyFrom(text) {
+  const found = STORY_COMMAND.exec(text);
+  if (found) return text.slice(found[0].length).trim();
+  return STORY_WISH.test(text) ? '' : null;
+}

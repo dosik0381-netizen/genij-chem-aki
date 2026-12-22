@@ -13,6 +13,8 @@ export function plural(n, one, few, many) {
 export const count = (n, one, few, many) => `${numbers.format(n)}${NBSP}${plural(n, one, few, many)}`;
 
 export const seconds = (n) => count(n, 'секунда', 'секунды', 'секунд');
+/** Goes after «около»: about 4 seconds is «около 4 секунд», not «секунды». */
+export const aboutSeconds = (n) => `около${NBSP}${count(n, 'секунды', 'секунд', 'секунд')}`;
 export const photos = (n) => count(n, 'фото', 'фото', 'фото');
 export const files = (n) => count(n, 'файл', 'файла', 'файлов');
 

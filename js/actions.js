@@ -34,8 +34,8 @@ export const cancelJob = change(api.cancelJob);
 export const retryJob = change(api.retryJob);
 
 /** The same request once more: a new job with the same words, files and settings. */
-export function repeatRequest({ type, title, prompt, params, inputs, styleId, characterIds, enhance }) {
-  return { type, title, prompt, params, inputs, styleId, characterIds, enhance };
+export function repeatRequest({ type, title, prompt, params, inputs, styleId, characterIds, enhance, story }) {
+  return { type, title, prompt, params, inputs, styleId, characterIds, enhance, ...(story ? { story } : {}) };
 }
 
 /* Files */

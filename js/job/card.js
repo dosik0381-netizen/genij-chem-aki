@@ -21,11 +21,11 @@ export function JobCard({ job, place }) {
   if (job.status === 'succeeded') return html`<${JobResult} job=${job} place=${place} fresh=${seenActive.current} />`;
   if (job.status === 'failed') {
     return html`<${ErrorNotice} error=${job.error ?? { message: 'Не получилось. Попробуйте ещё раз.' }} onRetry=${() => retryJob(job)}>
-      ${place.kind === 'chat' || (free && !FREE.jobTypes.includes(job.type)) ? null : html`<${Button} size="s" icon="edit" onClick=${() => reuseSettings(job)}>Изменить запрос<//>`}
+      ${(place.kind === 'chat' && !job.story) || (free && !FREE.jobTypes.includes(job.type)) ? null : html`<${Button} size="s" icon="edit" onClick=${() => reuseSettings(job)}>Изменить запрос<//>`}
     <//>`;
   }
   return html`<div class="stopped">
-    <p>${isVideoJob(job) ? 'Видео остановлено' : 'Остановлено'}</p>
+    <p>${job.story ? 'История остановлена' : isVideoJob(job) ? 'Видео остановлено' : 'Остановлено'}</p>
     <${Button} size="s" icon="retry" onClick=${() => retryJob(job)}>Запустить снова<//>
   </div>`;
 }

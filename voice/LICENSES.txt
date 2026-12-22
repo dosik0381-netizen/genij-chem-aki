@@ -1,0 +1,13 @@
+Файлы этой папки
+
+ort.js, ort.wasm: ONNX Runtime Web, Microsoft, MIT
+  https://github.com/microsoft/onnxruntime
+phonemes.js, phonemes.wasm: piper-phonemize, MIT, в сборке @diffusionstudio/piper-wasm
+  https://github.com/diffusion-studio/piper-wasm
+  Внутри них и в файлах phonemes-*.data находится espeak-ng, GNU GPL версии 3
+  Исходный код: https://github.com/rhasspy/espeak-ng и https://github.com/wide-video/piper-phonemize
+  Текст лицензии: https://www.gnu.org/licenses/gpl-3.0.html
+
+Голоса скачиваются отдельно с https://huggingface.co/rhasspy/piper-voices
+  Казахские голоса «Исеке», «Рая» и ISSAI: Kazakh TTS, ISSAI, CC BY 4.0, https://github.com/IS2AI/Kazakh_TTS
+  Русский голос «Дмитрий»: NabuCasa voice-datasets, CC0, https://github.com/NabuCasa/voice-datasets

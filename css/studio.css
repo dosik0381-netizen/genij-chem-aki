@@ -299,3 +299,80 @@
   font-size: 20px;
   line-height: 28px;
 }
+
+/* A story with a voice */
+
+.story__examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.story__examples > .muted {
+  flex-basis: 100%;
+}
+
+.story__forecast {
+  display: grid;
+  gap: 4px;
+}
+
+.scenes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scene {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-media);
+  background: var(--surface);
+}
+
+.scene__head {
+  display: flex;
+  align-items: center;
+}
+
+.scene__number {
+  flex: 1;
+  font-weight: 600;
+}
+
+.scene__more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 20px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.scene__more summary::-webkit-details-marker {
+  display: none;
+}
+
+.scene__more summary span {
+  flex: 1;
+  min-width: 0;
+}
+
+.scene__more[open] summary .icon:last-child {
+  transform: rotate(180deg);
+}
+
+.scene__fields {
+  display: grid;
+  gap: 16px;
+  padding: 8px 0 12px;
+}

@@ -10,6 +10,7 @@ import { loadJob } from '../data.js';
 import { attachToDraft, getDraft, patchDraft } from '../drafts.js';
 import { isFree } from '../engine.js';
 import { go } from '../router.js';
+import { storyForm } from '../studio/story.js';
 import { addExample, openStudio } from '../studio-form.js';
 import { getState, setState } from '../store.js';
 import { aboutUsd } from '../text.js';
@@ -105,6 +106,7 @@ export function useAsExample(asset, place) {
 
 /** Fill the studio form with everything the job was made from. */
 export function reuseSettings(job) {
+  if (job.story) return openStudio('story', storyForm(job));
   const { type, prompt, params, inputs, styleId, characterIds, enhance } = job;
   const of = (role) => inputs.filter((input) => input.role === role).map((input) => input.assetId);
   const common = { prompt, styleId, characterIds, enhance, refs: of('reference') };

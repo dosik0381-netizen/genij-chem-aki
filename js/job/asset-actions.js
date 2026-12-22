@@ -51,7 +51,7 @@ export function AssetActions({ asset, place, job, playerRef, onDeleted }) {
     !free && !isVideo && { label: 'Добавить в герои', icon: 'user', onSelect: learnCharacter },
     { label: asset.favorite ? 'Убрать из избранного' : 'В избранное', icon: asset.favorite ? 'heart-on' : 'heart', onSelect: () => toggleFavorite(asset) },
     canShare() && !isLocal() && { label: 'Поделиться', icon: 'share', onSelect: () => shareAsset(asset) },
-    job && place.kind !== 'chat' && { label: 'Взять настройки в форму', icon: 'sliders', onSelect: () => reuseSettings(job) },
+    job && (place.kind !== 'chat' || job.story) && { label: 'Взять настройки в форму', icon: 'sliders', onSelect: () => reuseSettings(job) },
     { label: 'Подробности', hint: 'описание, размер, дата', icon: 'info', onSelect: () => setOpen('info') },
     { label: 'Удалить', icon: 'trash', danger: true, onSelect: remove },
   ];

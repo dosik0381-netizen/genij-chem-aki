@@ -1,7 +1,7 @@
 /** Values of the studio forms. They survive visits to other screens and reloads. */
 import { useEffect, useReducer } from '../vendor/preact-hooks.js';
 import { DEFAULTS, LIMITS, VIDEO_DURATION_SHORT } from '../shared/options.js';
-import { isFree } from './engine.js';
+import { isFree, isLocal } from './engine.js';
 import { currentRoute, go } from './router.js';
 import { readJson, writeJson } from './storage.js';
 import { getState, setState } from './store.js';
@@ -10,11 +10,12 @@ import { toast } from './ui/toast.js';
 const STUDIO_TABS = [
   { id: 'photo', label: 'Фото', icon: 'image' },
   { id: 'video', label: 'Видео', icon: 'video' },
+  { id: 'story', label: 'История', icon: 'mic' },
   { id: 'edit', label: 'Правка', icon: 'edit' },
 ];
 
-/** Changing finished photos and videos needs the paid mode. */
-export const studioTabs = () => (isFree() ? STUDIO_TABS.filter(({ id }) => id !== 'edit') : STUDIO_TABS);
+/** Changing finished photos and videos needs the paid mode; stories with a voice are made only by the version for a phone. */
+export const studioTabs = () => STUDIO_TABS.filter(({ id }) => (id === 'edit' ? !isFree() : id === 'story' ? isLocal() : true));
 
 const forms = {};
 const listeners = new Set();
@@ -27,6 +28,7 @@ function blank(tab) {
   return {
     photo: { ...common, ...image },
     video: { ...common, ...video, way: 'text', firstId: null, lastId: null, freeWay: 'photos', photoIds: [], motion: 'auto' },
+    story: { text: '', scenes: null, kept: [], language: null, voiceId: null, music: true, subtitles: true },
     edit: {
       ...common,
       sourceId: null,

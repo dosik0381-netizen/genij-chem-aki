@@ -11,6 +11,7 @@ import * as assets from './assets.js';
 import { makeClip } from './clip.js';
 import { publish } from './events.js';
 import * as store from './store.js';
+import { checkStory, makeStory } from './story.js';
 import { notesFor, styleForWork, textField } from './teach.js';
 
 const TITLE_CHARS = 60;
@@ -26,6 +27,7 @@ const waiting = new Map(); // job id -> callbacks of `wait`
 const clips = new Line();
 let photos;
 let translator;
+let storyTranslator;
 
 /** Finished translations are kept: the free translator has a daily quota. */
 class Translations extends Map {
@@ -43,6 +45,8 @@ export async function startJobs(tabs) {
   photos = new PhotoService({ baseUrl: () => PHOTOS_URL, where: 'на этом устройстве' });
   for (const [key, value] of store.setting('translations', [])) Map.prototype.set.call(translations, key, value);
   translator = new Translator({ baseUrl: () => TRANSLATOR_URL, cache: translations, wayOut: 'Можно написать описание по-английски.' });
+  const wayOut = 'Нажмите «Изменить запрос» и поставьте в сцены свои фото или опишите картинки по-английски. Можно и подождать до завтра: готовые картинки сохранятся.';
+  storyTranslator = new Translator({ baseUrl: () => TRANSLATOR_URL, cache: translations, wayOut });
   const lost = store.all('jobs').filter((job) => isActive(job) && !tabs.has(job.tab));
   if (lost.length) await store.write(lost.map((job) => ['jobs', { ...job, status: 'failed', error: INTERRUPTED, finishedAt: Date.now() }]));
 }
@@ -84,7 +88,8 @@ const oneOf = (list, value, fallback) => (list.includes(value) ? value : fallbac
 const whole = (value, { min, max, fallback }) => Math.min(max, Math.max(min, Math.round(Number(value)) || fallback));
 
 /** The rules of the free mode, see server/schemas.js and `fitFreeMode` in server/jobs.js. */
-function check({ type, prompt, params = {}, inputs = [], styleId = null }) {
+function check({ type, prompt, params = {}, inputs = [], styleId = null, story = null }) {
+  if (type === 'video' && story) return checkStory(story);
   if (!FREE.jobTypes.includes(type)) throw new AppError('needs_paid', { message: 'Бесплатный сервис этого не умеет. Можно создать новое фото или собрать ролик из фото.' });
   const wish = textField(prompt, LIMITS.promptMaxChars, { min: 1, problem: 'Опишите, что хотите получить.' });
   if (styleId) styleForWork(styleId);
@@ -152,11 +157,11 @@ async function launch(id) {
     store.change('jobs', id, { status: 'running', startedAt: Date.now() });
     stage(id, 'generating', signal);
     const job = find(id);
-    const errors = job.type === 'image' ? await makePhotos(job, signal) : await makeMotion(job, signal);
+    const errors = job.type === 'image' ? await makePhotos(job, signal) : job.story ? await makeTold(job, signal) : await makeMotion(job, signal);
     if (errors.length > 0 && assets.byJob(id).length === 0) throw errors[0];
     if (!signal.aborted) finish(id, 'succeeded');
   } catch (error) {
-    const problem = toAppError(error);
+    const problem = withoutInternet(toAppError(error));
     if (!signal.aborted) {
       if (problem.cause) console.warn(`Job ${id}:`, String(problem.cause));
       finish(id, 'failed', problem.code === 'internal' && error !== problem ? new AppError('ai_failed') : problem);
@@ -167,6 +172,10 @@ async function launch(id) {
     keepAwake();
   }
 }
+
+/** Without internet the advice to change the text would only confuse. */
+const withoutInternet = (problem) =>
+  !navigator.onLine && ['translation_failed', 'ai_network'].includes(problem.code) ? new AppError('ai_network', { cause: problem.cause, message: 'Нет интернета. Проверьте связь и нажмите «Повторить».' }) : problem;
 
 /** @returns {Promise<Error[]>} what went wrong with single photos */
 async function makePhotos(job, signal) {
@@ -204,6 +213,24 @@ async function makeMotion(job, signal) {
   stage(job.id, 'saving', signal);
   if (signal.aborted) throw new AppError('cancelled');
   await assets.create({ blob, ...facts, origin: 'generated', title: job.title, prompt: job.prompt, promptFinal: prompt, model: 'движение из фото', params: job.params, jobId: job.id, parentId: inputs[0].assetId });
+  return [];
+}
+
+/** A story with a voice, see story.js. Its pictures stay in the gallery like any other photo. */
+async function makeTold(job, signal) {
+  const onStage = (text) => stage(job.id, text, signal);
+  const { blob, ...facts } = await makeStory(job, {
+    ...{ signal, onStage },
+    toEnglish: (text, language) => storyTranslator.toEnglish(text, signal, language),
+    draw: async (prompt, scene, onWait) => {
+      const drawn = await photos.picture({ prompt, ...photoSize('9:16'), signal, onStage: onWait });
+      return savePhoto({ ...job, title: shorten(scene.text, TITLE_CHARS), prompt: scene.picture || scene.text }, drawn, prompt, { params: { aspectRatio: '9:16' } }, signal);
+    },
+    inLine: (work) => clips.run(work, { signal, onPlace: () => onStage('Ждём, пока соберётся другой ролик') }),
+  });
+  stage(job.id, 'saving', signal);
+  if (signal.aborted) throw new AppError('cancelled');
+  await assets.create({ blob, ...facts, origin: 'generated', title: job.title, prompt: job.prompt, model: 'история с озвучкой', params: job.params, jobId: job.id });
   return [];
 }
 

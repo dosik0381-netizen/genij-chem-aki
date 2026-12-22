@@ -6,12 +6,14 @@
 import { FREE } from '../../shared/options.js';
 import { AppError } from '../errors.js';
 import { stopIfAborted } from './brain-tools.js';
-import { description, findIntent, findSettings, noteFrom, titleOf } from './free/commands.js';
+import { description, findIntent, findSettings, noteFrom, storyFrom, titleOf } from './free/commands.js';
 
 const INTRO =
   'Я понимаю только простые команды. Чтобы разговаривать свободно, добавьте в настройках бесплатный ключ Gemini, оплата для него не нужна.';
 const HELP =
   'Напишите, что хотите увидеть, например «нарисуй маяк на закате, вертикально» или «3 фото уютной кухни». Я могу собрать из фото ролик с движением: «сделай видео с морем на 10 секунд», а к своим фото напишите «оживи». Ещё понимаю «запомни, что я люблю пастельные цвета».';
+const STORY_HELP =
+  'А ещё делаю истории с голосом: напишите «сделай историю:» и дальше текст, по-русски или по-казахски («тарих: …»). Каждая фраза станет сценой с картинкой.';
 const NEEDS_PAID = 'В бесплатном режиме этого нет, нужен платный ключ Google.';
 
 /** What the free mode cannot do, and what it can do instead. */
@@ -27,9 +29,13 @@ export class SimpleBrain {
   model = 'simple';
   #intro;
   #impossible;
+  #help;
+  #stories;
 
-  /** @param {{intro?:string, needsPaid?:string}} [texts] the version without a server has no settings for keys */
-  constructor({ intro = INTRO, needsPaid = NEEDS_PAID } = {}) {
+  /** @param {{intro?:string, needsPaid?:string, stories?:boolean}} [options] the version without a server has no settings for keys, but makes films with a voice */
+  constructor({ intro = INTRO, needsPaid = NEEDS_PAID, stories = false } = {}) {
+    this.#stories = stories;
+    this.#help = stories ? `${HELP}\n\n${STORY_HELP}` : HELP;
     this.#intro = intro;
     this.#impossible = impossible(needsPaid);
   }
@@ -66,10 +72,12 @@ export class SimpleBrain {
 
   async #act({ text, mode, attachments, recent }, callTool) {
     const photos = attachments.filter(({ kind }) => kind === 'image');
+    const story = this.#stories ? storyFrom(text) : null;
+    if (story !== null) return this.#story(story, callTool);
     const intent = decide(findIntent(text), { text, mode, photos, hasFiles: attachments.length > 0 });
-    if (intent === 'greeting') return { text: `Здравствуйте. ${HELP}` };
+    if (intent === 'greeting') return { text: `Здравствуйте. ${this.#help}` };
     if (intent === 'thanks') return { text: 'Пожалуйста. Если захотите что-то ещё, просто напишите.' };
-    if (intent === 'help') return { text: HELP, explain: true };
+    if (intent === 'help') return { text: this.#help, explain: true };
     if (intent === 'forget') return { text: 'Удалить заметку можно в разделе «Обучение».' };
     if (this.#impossible[intent]) return { text: this.#impossible[intent] };
 
@@ -109,6 +117,12 @@ export class SimpleBrain {
     const wish = description(text);
     if (!wish) return { text: 'Напишите, что должно быть в ролике, или прикрепите до шести фото.' };
     return this.#clip({ text, prompt: wish, title: titleOf(wish), photos: [] }, callTool);
+  }
+
+  async #story(text, callTool) {
+    if (!text) return { text: 'Сам я историю не придумываю, нужен ваш текст. Напишите его после двоеточия, например «сделай историю: Представьте. Однажды утром в пустыню вернулось море». Готовые примеры и выбор голоса есть в «Студии», вкладка «История».' };
+    const result = await callTool('create_story', { text });
+    return done(result, 'Порядок такой: сначала перевод и голос, потом картинки по одной, потом ролик. Когда всё получится, он появится здесь сам. Поменять голос, фото и сцены можно в «Студии», вкладка «История».');
   }
 
   async #clip({ text, prompt, title, photos }, callTool) {

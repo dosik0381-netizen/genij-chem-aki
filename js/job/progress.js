@@ -13,7 +13,8 @@ import { expectedRatio, jobName, stageLabel, usualTime } from './words.js';
 /** The place where the result will appear, while it is being made. */
 export function JobProgress({ job }) {
   const source = job.inputs.find((input) => input.role === 'source' || input.role === 'first_frame');
-  const { asset } = useAsset(source?.assetId);
+  // A story shows its latest finished picture while the next one is on its way.
+  const { asset } = useAsset(source?.assetId ?? job.story?.scenes.findLast(({ madeId }) => madeId)?.madeId);
   const ratio = expectedRatio(job, asset ? ratioOf(asset) : null);
   const usual = usualTime(job, getState().jobs);
   return html`<div class="progress">
