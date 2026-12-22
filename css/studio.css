@@ -1,0 +1,301 @@
+/* Studio: the form, its results, and the editor of an area. */
+
+.studio__today {
+  margin-right: 4px;
+}
+
+.studio__inner {
+  display: grid;
+  gap: 32px;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.studio__form {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+  min-width: 0;
+  padding: 16px var(--gutter) 0;
+}
+
+.studio__results {
+  min-width: 0;
+  padding: 0 var(--gutter) 32px;
+  scroll-margin-top: 12px;
+}
+
+.form {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.form > * {
+  min-width: 0;
+}
+
+.form-part {
+  display: grid;
+  gap: 20px;
+}
+
+.form-part__title {
+  font-size: 18px;
+}
+
+.form-part + .form-part {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.picks-column {
+  display: grid;
+  gap: 10px;
+}
+
+.frames {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.better {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-control);
+  background: var(--accent-soft);
+}
+
+.better__text {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.better__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The main button stays in sight while the form is on the screen. */
+.run {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 12px var(--gutter);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.run__problem {
+  color: var(--danger);
+  font-size: 15px;
+}
+
+.run__left {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.run__left--poor {
+  color: var(--warning);
+}
+
+.entries {
+  display: grid;
+  gap: 32px;
+  margin-bottom: 24px;
+}
+
+.entry {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.entry__title {
+  font-size: 17px;
+}
+
+.entry__words {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (min-width: 1024px) {
+  .studio .page__scroll {
+    overflow: hidden;
+  }
+
+  .studio__inner {
+    grid-template-columns: minmax(380px, 460px) 1fr;
+    gap: 0;
+    height: 100%;
+  }
+
+  .studio__form {
+    padding-top: 24px;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+
+  .studio__results {
+    padding-top: 24px;
+    overflow-y: auto;
+  }
+}
+
+/* An area to repaint */
+
+.area {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.area__picture {
+  position: relative;
+  width: min(100%, 320px * var(--ratio, 1));
+  aspect-ratio: var(--ratio, 1);
+  overflow: hidden;
+  border-radius: var(--r-media);
+}
+
+.area__picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.area__mask {
+  position: absolute;
+  inset: 0;
+  background: #1fc75b;
+  opacity: 0.6;
+  mask-size: 100% 100%;
+  mask-mode: luminance;
+}
+
+.painter__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: calc(6px + var(--safe-top)) 10px 6px;
+}
+
+.painter__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.painter__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  cursor: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.painter__sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.painter__sheet img,
+.painter__sheet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.painter__sheet canvas {
+  color: #1fc75b;
+  opacity: 0.6;
+}
+
+.painter__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.painter__foot {
+  display: grid;
+  flex: none;
+  gap: 10px;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+}
+
+.painter__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+.painter__tools .segmented {
+  flex: 0 1 240px;
+}
+
+.painter__size {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 10px;
+  max-width: 320px;
+}
+
+.painter__dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+
+.painter__dot--small {
+  width: 8px;
+  height: 8px;
+}
+
+.painter__buttons {
+  display: flex;
+}
+
+.about {
+  display: grid;
+  gap: 4px;
+}
+
+.about__title {
+  font-size: 20px;
+  line-height: 28px;
+}

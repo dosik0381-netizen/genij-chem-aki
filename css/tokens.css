@@ -1,0 +1,97 @@
+/*
+ * Colours, type and shape. The accent is chroma-key green: a place where a
+ * picture will appear. `--mark` is the same green, a little deeper in the light
+ * theme so that thin marks keep a contrast of 3:1 on white.
+ */
+:root {
+  color-scheme: light;
+
+  --page: #f4f6f4;
+  --surface: #ffffff;
+  --fill: #e9ede9;
+  --floating: #ffffff;
+  --text: #101512;
+  --text-2: #56615a;
+  --line: #d5dcd6;
+  --line-strong: #7d8982;
+
+  --accent: #00b140;
+  --accent-hover: #0abd4b;
+  --on-accent: #03240f;
+  --accent-text: #00752b;
+  --accent-soft: #ddf3e4;
+  --mark: #009938;
+  --data: #009938;
+
+  --danger: #b3261e;
+  --danger-soft: #fbe9e7;
+  --on-danger: #ffffff;
+  --warning: #7a5200;
+  --warning-soft: #fbf0d9;
+
+  --hover: rgb(16 21 18 / 5%);
+  --press: rgb(16 21 18 / 9%);
+  --scrim: rgb(16 21 18 / 46%);
+  --shadow: 0 2px 6px rgb(16 21 18 / 8%), 0 14px 44px rgb(16 21 18 / 18%);
+
+  --font: 'Onest', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Unbounded', 'Onest', system-ui, sans-serif;
+
+  --r-media: 14px;
+  --r-control: 12px;
+  --r-panel: 20px;
+
+  --quick: 120ms;
+  --calm: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gutter: 16px;
+}
+
+/* `.dark` = a part of the page that is dark in both themes: the full-screen viewer. */
+:root[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+
+  --page: #0e1210;
+  --surface: #171c19;
+  --fill: #202723;
+  --floating: #202723;
+  --text: #edf2ee;
+  --text-2: #9aa79f;
+  --line: #2c3530;
+  --line-strong: #6a776f;
+
+  --accent: #1fc75b;
+  --accent-hover: #35d36d;
+  --on-accent: #03240f;
+  --accent-text: #4fdd82;
+  --accent-soft: #14321f;
+  --mark: #1fc75b;
+  --data: #17b050;
+
+  --danger: #ff8a80;
+  --danger-soft: #3a1b19;
+  --on-danger: #3b0603;
+  --warning: #f2c063;
+  --warning-soft: #33280f;
+
+  --hover: rgb(237 242 238 / 6%);
+  --press: rgb(237 242 238 / 11%);
+  --scrim: rgb(4 6 5 / 66%);
+  --shadow: 0 2px 6px rgb(0 0 0 / 40%), 0 14px 44px rgb(0 0 0 / 55%);
+}
+
+@media (min-width: 700px) {
+  :root {
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 32px;
+  }
+}

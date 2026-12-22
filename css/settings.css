@@ -1,0 +1,586 @@
+/*
+ * Parts of settings, teaching and setup. A section is a piece of the page with a
+ * line above it, not a card. Names that dialogs of other screens also use have no
+ * weight here (:where), so a rule of the shared styles wins.
+ */
+:where(.row) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:where(.lead) {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.side {
+  display: grid;
+  gap: 16px;
+  padding: 16px 12px 24px;
+}
+
+.side__title {
+  padding-inline: 12px;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.side__note {
+  padding-inline: 12px;
+}
+
+:where(.settings, .teach) .column {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 16px var(--gutter) 40px;
+}
+
+:where(.settings, .teach) .column__title {
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.settings .column,
+.teach .column {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.settings .column > *,
+.teach .column > * {
+  min-width: 0;
+}
+
+.panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.panel > * {
+  min-width: 0;
+}
+
+.panel ~ .panel {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.panel__title {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.panel .panel__title + .muted {
+  margin-top: -8px;
+}
+
+/* Switches in a column are divided by lines */
+.panel > .switch {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel > .switch + .switch {
+  margin-top: -16px;
+}
+
+/* The next section brings its own line */
+.panel > .switch:last-child,
+ul:is(.people, .memories):last-child > :last-child {
+  border-bottom: 0;
+}
+
+.panel > .panel__title + .switch {
+  margin-top: -8px;
+}
+
+.panel > .notice {
+  width: 100%;
+}
+
+.more-settings > summary {
+  width: fit-content;
+  padding-block: 10px;
+  color: var(--accent-text);
+  font-weight: 550;
+}
+
+.more-settings > .stack {
+  padding-block: 8px;
+}
+
+.value-form {
+  display: grid;
+  gap: 12px;
+}
+
+.points {
+  display: grid;
+  gap: 6px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.points li::marker {
+  color: var(--text-2);
+}
+
+/* People */
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 650;
+  object-fit: cover;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.person__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.person__text > * {
+  display: block;
+}
+
+.people > .person {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 599px) {
+  .person--waiting {
+    flex-wrap: wrap;
+  }
+
+  .person__answer {
+    width: 100%;
+  }
+
+  .person__answer > * {
+    flex: 1;
+  }
+}
+
+.invited {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invited > .chip {
+  max-width: 100%;
+}
+
+/* Mode */
+
+.mode__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.mode__on {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+/* Spending */
+
+.today {
+  display: grid;
+  gap: 8px;
+}
+
+.today__sum {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+}
+
+.today__sum .muted {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.meter {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+.meter i {
+  flex: none;
+  background: var(--data);
+}
+
+.meter--near i {
+  background: var(--warning);
+}
+
+.meter--full i {
+  background: var(--danger);
+}
+
+.meter .meter__reserved {
+  opacity: 0.45;
+}
+
+.chart {
+  display: grid;
+  gap: 12px;
+}
+
+.chart__area {
+  position: relative;
+  height: 180px;
+  margin-top: 8px;
+}
+
+.chart__line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.chart__line span {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+}
+
+.chart__plot {
+  position: absolute;
+  inset: 0 0 0 44px;
+  display: flex;
+}
+
+.chart__day {
+  display: flex;
+  flex: 1;
+  align-items: end;
+  min-width: 0;
+  padding-inline: 1px;
+}
+
+.chart__day i {
+  width: 100%;
+  max-width: 24px;
+  margin-inline: auto;
+  border-radius: 4px 4px 0 0;
+  background: var(--data);
+}
+
+.chart__day.is-active {
+  background: var(--hover);
+}
+
+.chart__days {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 44px;
+}
+
+.table-view summary {
+  width: fit-content;
+  padding-block: 10px;
+  color: var(--accent-text);
+}
+
+.table-view table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-view th,
+.table-view td {
+  padding: 8px 8px 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: start;
+}
+
+.table-view thead th {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.table-view :is(th, td):last-child {
+  padding-right: 0;
+  text-align: end;
+}
+
+/* Keys and instructions */
+
+.guide {
+  display: grid;
+  gap: 18px;
+  counter-reset: step;
+}
+
+.guide > li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding-inline-start: 36px;
+  counter-increment: step;
+}
+
+.guide > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.copy-list {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.copy-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--r-control);
+  background: var(--fill);
+}
+
+.copy-list code {
+  flex: 1 1 110px;
+  min-width: 0;
+  font: inherit;
+}
+
+.saved-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.saved-key__icon {
+  color: var(--accent-text);
+}
+
+.saved-key p {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.saved-key p > * {
+  display: block;
+}
+
+.saved-key .notice {
+  width: 100%;
+}
+
+.prices {
+  display: grid;
+  gap: 8px;
+}
+
+.prices .facts__row {
+  grid-template-columns: 1fr auto;
+}
+
+/* Health */
+
+.health {
+  display: grid;
+  gap: 12px;
+}
+
+.health__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.health__sum {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 26px;
+}
+
+.check {
+  display: flex;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.check__icon {
+  color: var(--text-2);
+}
+
+.check--ok .check__icon {
+  color: var(--accent-text);
+}
+
+.check--warn .check__icon {
+  color: var(--warning);
+}
+
+.check--fail .check__icon {
+  color: var(--danger);
+}
+
+.check__body {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.check__body .btn {
+  margin-top: 6px;
+}
+
+.check__title {
+  font-weight: 550;
+}
+
+.check__text {
+  color: var(--text-2);
+}
+
+/* First start */
+
+.setup {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.setup__inner {
+  display: grid;
+  gap: 28px;
+  max-width: 600px;
+  margin-inline: auto;
+  padding: calc(24px + var(--safe-top)) 20px calc(40px + var(--safe-bottom));
+}
+
+.setup__inner > * {
+  min-width: 0;
+}
+
+.setup__step {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.setup__step > * {
+  min-width: 0;
+}
+
+.setup__title {
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.setup__title:focus {
+  outline: none;
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps__item {
+  flex: 1;
+  min-width: 0;
+}
+
+.steps__button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 2px 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.steps__button[aria-current] {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.steps__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+
+.steps__item.is-done .steps__mark {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (min-width: 1024px) {
+  .settings .bar,
+  .teach .bar {
+    display: none;
+  }
+
+  .settings .column,
+  .teach .column {
+    padding-top: 28px;
+  }
+}
